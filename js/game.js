@@ -56,6 +56,9 @@ function terrainHeight(x,z){
  let h=13+continental*9+detail*3+Math.pow(Math.max(0,ridge-.28),2)*46;
  const rd=riverDistance(x,z),riverWidth=2.2+smoothNoise2(x*.009,z*.009,worldSeed+77)*1.8;
  if(rd<riverWidth+5){const t=Math.max(0,1-rd/(riverWidth+5));h-=Math.pow(t,2)*10}
+ // Pequenos lagos de água doce em depressões naturais, espaçados pelo mundo.
+ const gx=Math.floor(x/180),gz=Math.floor(z/180),lcx=gx*180+48+Math.floor(hash2(gx,gz,worldSeed+808)*84),lcz=gz*180+48+Math.floor(hash2(gx,gz,worldSeed+809)*84),ld=Math.hypot(x-lcx,z-lcz);
+ if(ld<13){const bowl=6+Math.pow(ld/13,2)*5;h=Math.min(h,bowl)}
  return Math.max(2,Math.min(30,Math.floor(h)));
 }
 function caveAt(x,y,z){if(y<3||y>25)return false;const a=mixHash(Math.floor(x/5),Math.floor(y/4),Math.floor(z/5),worldSeed+311);const b=mixHash(Math.floor(x/9),Math.floor(y/7),Math.floor(z/9),worldSeed+919);return (a>.79&&b>.42)||(mixHash(x,y,z,worldSeed+1777)>.997)}
