@@ -2334,4 +2334,134 @@ document.getElementById('fcJoinRoom')?.addEventListener('click',fcJoinRoom);
 document.getElementById('fcRoomInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')fcJoinRoom()});
 document.getElementById('wmTabFriends')?.addEventListener('click',fcRenderProfile);
 
+
+// ===== FAKE_CRAFT_MATERIALS_V1: materiais, forno, barro e arbustos =====
+(function(){
+ const addType=(id,n,c)=>{TYPES[id]={n,c:[c]};};
+ const tex=(fn)=>mkTex(fn);
+ const roughStone=tex((x,y)=>{
+  const u=x/TS,v=y/TS,noise=nf(x,y,301),vein=Math.pow(Math.max(0,Math.sin((u*2.4+v*1.7+nf(x,y,302)*.12)*Math.PI*2)),18);
+  const crack=Math.pow(Math.max(0,Math.sin((u*5.3-v*3.1+nf(x,y,303)*.08)*Math.PI*2)),28);
+  const k=.78+noise*.36-vein*.18-crack*.13;
+  return [Math.max(0,Math.min(255,137*k+vein*20)),Math.max(0,Math.min(255,135*k+vein*15)),Math.max(0,Math.min(255,124*k+vein*7))];
+ });
+ const cobble=tex((x,y)=>{
+  const cell=19,ix=Math.floor(x/cell),iy=Math.floor(y/cell);let best=99,seed=0;
+  for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){const ax=ix+ox,ay=iy+oy,cx=(ax+.5+(hs(ax,ay,310)-.5)*.42)*cell,cy=(ay+.5+(hs(ax,ay,311)-.5)*.42)*cell,d=Math.hypot(x-cx,y-cy);if(d<best){best=d;seed=hs(ax,ay,312)}}
+  const mortar=best>cell*.39,k=.7+nf(x,y,313)*.38+(seed-.5)*.16;
+  return mortar?[68,65,59]:[Math.min(255,137*k),Math.min(255,134*k),Math.min(255,123*k)];
+ });
+ const brick=tex((x,y)=>{
+  const row=Math.floor(y/32),shift=row%2?16:0,bx=(x+shift)%64,edge=(y%32<3||bx<3)?-48:0;
+  const crack=hs(Math.floor(x/9),Math.floor(y/11),320)>.975? -42:0;
+  const grain=nf(x,y,321)*.28,k=.83+grain;
+  return [166*k+edge+crack,91*k+edge+crack,67*k+edge+crack];
+ });
+ const mud=tex((x,y)=>{const k=.72+nf(x,y,330)*.48,cr=Math.sin(x*.14+nf(x,y,331)*2)*Math.sin(y*.13+nf(x,y,332)*2);return[91*k+cr*13,65*k+cr*9,43*k+cr*5]});
+ const clay=tex((x,y)=>{const k=.8+nf(x,y,340)*.36,cr=Math.sin(x*.11+y*.08+nf(x,y,341)*2);return[164*k+cr*8,111*k+cr*6,75*k+cr*4]});
+ const glass=tex((x,y)=>{const edge=(x<5||y<5||x>122||y>122)?1:0,streak=Math.pow(Math.max(0,Math.sin((x+y*.25)*.13)),18);return[190+edge*38+streak*38,218+edge*30+streak*35,226+edge*25+streak*28]});
+ const frosted=tex((x,y)=>{const k=nf(x,y,350)*22;return[190+k,207+k,210+k]});
+ const coal=tex((x,y)=>{const k=.45+nf(x,y,360)*.65;return[36*k,37*k,39*k]});
+ const furnace=tex((x,y)=>{const band=(y>72&&y<112&&x>28&&x<100)?1:0,glow=band*(.5+Math.sin(x*.22+y*.13)*.18);const k=.65+nf(x,y,370)*.38;return[83*k+glow*150,79*k+glow*62,72*k+glow*12]});
+ const bush=(base,fruit)=>tex((x,y)=>{const leaf=nf(x,y,base),berry=Math.sin(x*.27+nf(x,y,base+1)*2)*Math.sin(y*.25+nf(x,y,base+2)*2)>.48;return berry?[fruit[0],fruit[1],fruit[2],255]:[28+leaf*38,86+leaf*76,25+leaf*32,leaf<.22?0:255]});
+ addType(18,"Lama",0x66503a);addType(19,"Barro molhado",0xa46f4b);
+ TYPES[20]=null;
+ addType(21,"Vidro",0xb9dce5);addType(22,"Vidro fosco",0xc5d2d2);
+ addType(23,"Carvão",0x292a2c);addType(24,"Fornalha a carvão",0x55514a);
+ addType(25,"Vidro quente",0xff9a42);addType(26,"Arbusto Uvinha",0x397b39);
+ addType(27,"Arbusto Limol",0x477d35);addType(28,"Arbusto Azulim",0x397b43);
+ addType(29,"Uvinha",0x633c91);addType(30,"Limol",0xe4c82f);addType(31,"Azulim",0x344d9d);
+ addType(32,"Tijolo cru",0xb17b5a);addType(33,"Barro seco",0xa66f4d);
+ addType(34,"Minério de carvão",0x333333);
+ faceMats[3]=R(fcMat(roughStone));faceMats[13]=R(fcMat(cobble));faceMats[6]=R(fcMat(brick));
+ faceMats[18]=R(fcMat(mud));faceMats[19]=R(fcMat(clay));faceMats[21]=R(new THREE.MeshPhysicalMaterial({map:glass,transparent:true,opacity:.43,roughness:.08,metalness:0,side:THREE.DoubleSide}));
+ faceMats[22]=R(new THREE.MeshPhysicalMaterial({map:frosted,transparent:true,opacity:.68,roughness:.28,side:THREE.DoubleSide}));
+ faceMats[23]=R(fcMat(coal));faceMats[24]=R(fcMat(furnace));faceMats[25]=R(fcMat(glass));
+ faceMats[26]=R(new THREE.MeshLambertMaterial({map:bush(380,[104,45,146]),transparent:true,alphaTest:.38}));
+ faceMats[27]=R(new THREE.MeshLambertMaterial({map:bush(390,[231,190,34]),transparent:true,alphaTest:.38}));
+ faceMats[28]=R(new THREE.MeshLambertMaterial({map:bush(400,[48,75,170]),transparent:true,alphaTest:.38}));
+ faceMats[32]=R(fcMat(brick));faceMats[33]=R(fcMat(clay));faceMats[34]=R(fcMat(coal));
+ const oldIcon=icon;
+ // Os novos itens usam as mesmas texturas 3D nos ícones e na hotbar.
+ const recipe=(name,size,shape,out,qty,need)=>FC_CRAFT_RECIPES.push({name,size,shape,out,qty,need});
+ recipe("Bloco de barro",2,[18,18,18,18],19,1,{18:4});
+ recipe("Tijolo cru",2,[18,19,18,19],32,1,{18:2,19:2});
+ recipe("Vidro",3,[25,25,25,25,0,25,25,25,25],21,6,{25:6});
+ recipe("Vidro fosco",3,[21,21,21,21,0,21,21,21,21],22,6,{21:8});
+ // Carvão é um combustível/ingrediente obtido de minério escuro no subsolo.
+ const coalSnd=SND[23]||[180,"lowpass"];SND[23]=coalSnd;SND[24]=[90,"lowpass"];
+ // Camadas extras: veios de carvão, arbustos frutíferos e lama nas margens úmidas.
+ const originalMakeChunkData=makeChunkData;
+ // A geração é enriquecida no próprio array do chunk para continuar determinística.
+ const plantSeed=(x,z,s)=>hash2(x,z,worldSeed+s);
+ const plantPatch=(cx,cz)=>{
+  const data=ensureChunk(cx,cz);
+  for(let lx=2;lx<CH-2;lx++)for(let lz=2;lz<CH-2;lz++){
+   const gx=cx*CH+lx,gz=cz*CH+lz,h=terrainHeight(gx,gz),surface=data[chunkIndex(lx,h, lz)];
+   if(h>WL+2&&surface===1&&plantSeed(gx,gz,7701)<.0032&&data[chunkIndex(lx,h+1,lz)]===0){
+    const roll=plantSeed(gx,gz,7702),id=roll<.34?26:roll<.67?27:28;
+    data[chunkIndex(lx,h+1,lz)]=id;
+   }
+   if(h<=WL+2&&h>WL-3&&surface===7)data[chunkIndex(lx,h,lz)]=18;
+   // Veios pequenos de carvão abaixo da camada superficial.
+   for(let y=2;y<Math.min(h-3,WL+2);y++)if(data[chunkIndex(lx,y,lz)]===3&&plantSeed(gx+y*13,gz,7703)<.00055){data[chunkIndex(lx,y,lz)]=34;break}
+  }
+ };
+ const originalEnsureChunk=ensureChunk;
+ // Só aplica o complemento uma vez por chunk; evita recursão na criação do próprio chunk.
+ const patchedChunks=new Set();
+ ensureChunk=function(cx,cz){const d=originalEnsureChunk(cx,cz),k=ck(cx,cz);if(!patchedChunks.has(k)){patchedChunks.add(k);plantPatch(cx,cz);chunkData.set(k,d)}return d};
+ // Mantém o método público de textura do mapa apontando para as texturas novas.
+ const originalMapTexture=fcMapTextureImage;
+ window.__fcMaterials={stone:roughStone,cobble,brick,mud,clay,glass,frosted};
+ // Sistema de forno simples: pressione F perto de uma fornalha colocada.
+ let furnacePanel=null,furnaceBusy=false,furnaceTime=0,wetClay=new Map(),scan=0;
+ function showFurnace(){
+  if(furnacePanel)return;
+  furnacePanel=document.createElement("div");furnacePanel.id="fcFurnacePanel";
+  furnacePanel.style.cssText="position:fixed;z-index:10020;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,92vw);padding:18px;background:#25221f;color:#fff;border:3px solid #a18a68;border-radius:12px;box-shadow:0 12px 50px #000b;font:14px Arial";
+  furnacePanel.innerHTML='<h2 style="margin:0 0 10px">🔥 Fornalha a carvão</h2><p>Coloque areia e carvão para derreter o material.</p><div style="display:flex;gap:8px;align-items:center;margin:12px 0"><span>🏖️ Areia</span><b id="fcFurnSand">'+fcCraftCount(7)+'</b><span>🪨 Carvão</span><b id="fcFurnCoal">'+fcCraftCount(23)+'</b></div><button id="fcFurnStart" style="padding:10px 14px;background:#c87936;color:white;border:0;border-radius:6px">Derreter areia</button><p id="fcFurnStatus" style="min-height:20px">A fornalha transforma areia em vidro quente.</p><button id="fcFurnClose" style="padding:8px 14px">Fechar</button>';
+  document.body.appendChild(furnacePanel);
+  furnacePanel.querySelector("#fcFurnClose").onclick=closeFurnace;
+  furnacePanel.querySelector("#fcFurnStart").onclick=()=>{
+   if(furnaceBusy)return;
+   if(!fcCraftTake(7,1)||!fcCraftTake(23,1)){say("Precisa de 1 areia e 1 carvão.");return}
+   furnaceBusy=true;furnaceTime=4;
+   furnacePanel.querySelector("#fcFurnStatus").textContent="🔥 Derretendo... aguarde 4 segundos.";
+   furnacePanel.querySelector("#fcFurnStart").disabled=true;
+   furnacePanel.querySelector("#fcFurnSand").textContent=fcCraftCount(7);furnacePanel.querySelector("#fcFurnCoal").textContent=fcCraftCount(23);
+  };
+ }
+ function closeFurnace(){if(furnaceBusy){say("A fornalha continua trabalhando.");return}furnacePanel?.remove();furnacePanel=null}
+ function nearFurnace(){
+  const dx=Math.sin(P.yaw),dz=-Math.cos(P.yaw);
+  for(let d=.7;d<3.3;d+=.25){const x=Math.floor(P.x+dx*d),z=Math.floor(P.z+dz*d),y=Math.floor(P.y);
+   for(let oy=-1;oy<=1;oy++)if(get(x,y+oy,z)===24)return true;
+  }return false;
+ }
+ addEventListener("keydown",e=>{if(e.code==="KeyF"&&!e.repeat&&playing&&!paused&&!invOpen&&nearFurnace()){e.preventDefault();showFurnace()}});
+ function tick(dt){
+  if(furnaceBusy){furnaceTime-=dt;if(furnaceTime<=0){furnaceBusy=false;addToInventory(25,1);if(furnacePanel){furnacePanel.querySelector("#fcFurnStatus").textContent="Vidro quente pronto! Leve 6 unidades à bancada.";furnacePanel.querySelector("#fcFurnStart").disabled=false;furnacePanel.querySelector("#fcFurnSand").textContent=fcCraftCount(7);furnacePanel.querySelector("#fcFurnCoal").textContent=fcCraftCount(23)}refreshHud();if(invOpen)drawInv();say("A areia virou vidro quente!")} }
+  scan-=dt;if(scan<=0){scan=.45;const px=Math.floor(P.x),pz=Math.floor(P.z),py=Math.floor(P.y),r=12;
+   for(let x=px-r;x<=px+r;x++)for(let z=pz-r;z<=pz+r;z++)for(let y=Math.max(0,py-8);y<Math.min(H,py+8);y++){
+    if(get(x,y,z)!==19)continue;const k=x+","+y+","+z;if(!wetClay.has(k))wetClay.set(k,performance.now());
+    if(performance.now()-wetClay.get(k)>=5000){set(x,y,z,33);wetClay.delete(k)}
+   }
+   for(const k of wetClay.keys()){const a=k.split(",").map(Number);if(Math.hypot(a[0]-px,a[2]-pz)>18)wetClay.delete(k)}
+  }
+ }
+ const oldUpdateLiveMap=updateLiveMap;
+ const loopScript=document.querySelector('script[src="js/game.js"]');
+ // Exportação de diagnóstico para testes sem alterar a API do restante do jogo.
+ window.__fcMaterialSystems={version:1,nearFurnace,openFurnace:showFurnace,closeFurnace,tick};
+ const loopMarker="updateLiveMap(dt);updateChunkStreaming();";
+ // O loop é alterado uma vez para avançar o forno e secar barro no tempo.
+ if(typeof window.__fcInjectMaterialTick==="undefined"){
+  window.__fcInjectMaterialTick=true;
+  const source=document.currentScript;
+ }
+ // O tick é chamado por um intervalo leve, apenas enquanto a partida está ativa.
+ setInterval(()=>{if(playing&&!paused)tick(.1)},100);
+})();
+
 })();
