@@ -2437,7 +2437,7 @@ document.getElementById('wmTabFriends')?.addEventListener('click',fcRenderProfil
  function syncBushVisuals(){
   if(!playing)return;const px=Math.floor(P.x),pz=Math.floor(P.z),py=Math.floor(P.y),r=14,y0=Math.max(1,py-9),y1=Math.min(H-1,py+8);
   for(let x=px-r;x<=px+r;x++)for(let z=pz-r;z<=pz+r;z++)for(let y=y0;y<=y1;y++){const t=get(x,y,z);if(t===26||t===27||t===28){const k=x+","+y+","+z;if(!plantVisuals.has(k))plantVisuals.set(k,makeBushVisual(x,y,z,t))}}
-  for(const [k,g] of plantVisuals){const [x,y,z]=k.split(",").map(Number);if(Math.abs(x-px)>r+3||Math.abs(z-pz)>r+3||get(x,y,z)<26||get(x,y,z)>28){scene.remove(g);g.traverse(o=>{if(o.geometry&&o.geometry!==bushLeafGeo&&o.geometry!==bushFruitGeo&&o.geometry!==bushFlowerGeo)o.geometry.dispose()});plantVisuals.delete(k)}}
+  for(const [k,g] of plantVisuals){const [x,y,z]=k.split(",").map(Number);const loaded=!infiniteWorld||chunkData.has(ck(floorChunk(x),floorChunk(z)));const current=loaded?get(x,y,z):0;if(Math.abs(x-px)>r+3||Math.abs(z-pz)>r+3||current<26||current>28){scene.remove(g);g.traverse(o=>{if(o.geometry&&o.geometry!==bushLeafGeo&&o.geometry!==bushFruitGeo&&o.geometry!==bushFlowerGeo)o.geometry.dispose()});plantVisuals.delete(k)}}
  }
  setInterval(syncBushVisuals,1100);
  // Mantém o método público de textura do mapa apontando para as texturas novas.
@@ -2459,7 +2459,7 @@ document.getElementById('wmTabFriends')?.addEventListener('click',fcRenderProfil
    furnaceProduct=output;furnaceJobLabel=label;furnaceBusy=true;furnaceTime=seconds;
    furnacePanel.querySelector("#fcFurnStatus").textContent="🔥 "+label+"... aguarde "+seconds+" segundos.";
    for(const id of ["#fcFurnStart","#fcFurnBrick","#fcFurnClay"])furnacePanel.querySelector(id).disabled=true;
-   furnacePanel.querySelector("#fcFurnSand").textContent=fcCraftCount(7);furnacePanel.querySelector("#fcFurnCoal").textContent=fcCraftCount(23);
+   furnacePanel.querySelector("#fcFurnSand").textContent=fcCraftCount(7);furnacePanel.querySelector("#fcFurnCoal").textContent=fcCraftCount(23);refreshHud();if(invOpen)drawInv();
   };
   furnacePanel.querySelector("#fcFurnStart").onclick=()=>begin(7,25,4,"Derretendo areia");
   furnacePanel.querySelector("#fcFurnBrick").onclick=()=>begin(32,6,5,"Queimando tijolo cru");
