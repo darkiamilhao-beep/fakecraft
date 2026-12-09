@@ -824,7 +824,7 @@ function target(){
 }
 function act(place){initAudio();hitT=.42;if(!place&&hitMon())return;
  const t=target();if(!t)return;
- if(!place){const[bx,by,bz]=t.hit,ty=get(bx,by,bz);set(bx,by,bz,0);spawnBlockDrop(ty===34?23:ty,bx,by,bz)}
+ if(!place){const[bx,by,bz]=t.hit,ty=get(bx,by,bz);set(bx,by,bz,0);spawnBlockDrop(ty===34?23:ty===26?29:ty===27?30:ty===28?31:ty,bx,by,bz)}
  else if(t.prev){
   const[x,y,z]=t.prev;
   const inside=Math.abs(P.x-(x+.5))<W+.5&&Math.abs(P.z-(z+.5))<W+.5&&y+1>P.y&&y<P.y+HT;
@@ -2408,7 +2408,7 @@ document.getElementById('wmTabFriends')?.addEventListener('click',fcRenderProfil
    for(let y=2;y<Math.min(h-3,WL+2);y++)if(data[chunkIndex(lx,y,lz)]===3&&plantSeed(gx+y*13,gz,7703)<.00055){data[chunkIndex(lx,y,lz)]=34;break}
   }
  };
- const originalEnsureChunk=ensureChunk;
+ const originalEnsureChunk=ensureChunk;\n const originalEnableInfiniteWorld=enableInfiniteWorld;\n enableInfiniteWorld=function(...args){patchedChunks.clear();return originalEnableInfiniteWorld(...args)};
  // Só aplica o complemento uma vez por chunk; evita recursão na criação do próprio chunk.
  const patchedChunks=new Set();
  ensureChunk=function(cx,cz){const d=originalEnsureChunk(cx,cz),k=ck(cx,cz);if(!patchedChunks.has(k)){patchedChunks.add(k);plantPatch(cx,cz);chunkData.set(k,d)}return d};
@@ -2421,7 +2421,7 @@ document.getElementById('wmTabFriends')?.addEventListener('click',fcRenderProfil
   if(furnacePanel)return;
   furnacePanel=document.createElement("div");furnacePanel.id="fcFurnacePanel";
   furnacePanel.style.cssText="position:fixed;z-index:10020;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,92vw);padding:18px;background:#25221f;color:#fff;border:3px solid #a18a68;border-radius:12px;box-shadow:0 12px 50px #000b;font:14px Arial";
-  furnacePanel.innerHTML='<h2 style="margin:0 0 10px">🔥 Fornalha a carvão</h2><p>Coloque areia e carvão para derreter o material.</p><div style="display:flex;gap:8px;align-items:center;margin:12px 0"><span>🏖️ Areia</span><b id="fcFurnSand">'+fcCraftCount(7)+'</b><span>🪨 Carvão</span><b id="fcFurnCoal">'+fcCraftCount(23)+'</b></div><button id="fcFurnStart" style="padding:10px 14px;background:#c87936;color:white;border:0;border-radius:6px">Derreter areia</button> <button id="fcFurnBrick" style="padding:10px 14px;background:#8b5540;color:white;border:0;border-radius:6px">Queimar tijolo cru</button><p id="fcFurnStatus" style="min-height:20px">A fornalha transforma areia em vidro quente.</p><button id="fcFurnClose" style="padding:8px 14px">Fechar</button>';
+  furnacePanel.innerHTML='<h2 style="margin:0 0 10px">🔥 Fornalha a carvão</h2><p>Coloque areia e carvão para derreter o material.</p><div style="display:flex;gap:8px;align-items:center;margin:12px 0"><span>🏖️ Areia</span><b id="fcFurnSand">'+fcCraftCount(7)+'</b><span>🪨 Carvão</span><b id="fcFurnCoal">'+fcCraftCount(23)+'</b></div><button id="fcFurnStart" style="padding:10px 14px;background:#c87936;color:white;border:0;border-radius:6px">Derreter areia</button> <button id="fcFurnBrick" style="padding:10px 14px;background:#8b5540;color:white;border:0;border-radius:6px">Queimar tijolo cru</button> <button id="fcFurnClay" style="padding:10px 14px;background:#9b765c;color:white;border:0;border-radius:6px">Secar barro</button><p id="fcFurnStatus" style="min-height:20px">A fornalha transforma areia em vidro quente.</p><button id="fcFurnClose" style="padding:8px 14px">Fechar</button>';
   document.body.appendChild(furnacePanel);
   furnacePanel.querySelector("#fcFurnClose").onclick=closeFurnace;
   furnacePanel.querySelector("#fcFurnStart").onclick=()=>{
@@ -2442,7 +2442,7 @@ document.getElementById('wmTabFriends')?.addEventListener('click',fcRenderProfil
  }
  addEventListener("keydown",e=>{if(e.code==="KeyF"&&!e.repeat&&playing&&!paused&&!invOpen&&nearFurnace()){e.preventDefault();showFurnace()}});
  function tick(dt){
-  if(furnaceBusy){furnaceTime-=dt;if(furnaceTime<=0){furnaceBusy=false;addToInventory(furnaceProduct,1);if(furnacePanel){furnacePanel.querySelector("#fcFurnStatus").textContent=furnaceProduct===25?"Vidro quente pronto! Leve 6 unidades à bancada.":"Tijolo queimado pronto!";furnacePanel.querySelector("#fcFurnStart").disabled=false;furnacePanel.querySelector("#fcFurnBrick").disabled=false;furnacePanel.querySelector("#fcFurnSand").textContent=fcCraftCount(7);furnacePanel.querySelector("#fcFurnCoal").textContent=fcCraftCount(23)}refreshHud();if(invOpen)drawInv();say("A areia virou vidro quente!")} }
+  if(furnaceBusy){furnaceTime-=dt;if(furnaceTime<=0){furnaceBusy=false;addToInventory(furnaceProduct,1);if(furnacePanel){furnacePanel.querySelector("#fcFurnStatus").textContent=furnaceProduct===25?"Vidro quente pronto! Leve 6 unidades à bancada.":"Tijolo queimado pronto!";furnacePanel.querySelector("#fcFurnStart").disabled=false;furnacePanel.querySelector("#fcFurnBrick").disabled=false;furnacePanel.querySelector("#fcFurnClay").disabled=false;furnacePanel.querySelector("#fcFurnSand").textContent=fcCraftCount(7);furnacePanel.querySelector("#fcFurnCoal").textContent=fcCraftCount(23)}refreshHud();if(invOpen)drawInv();say("A areia virou vidro quente!")} }
   scan-=dt;if(scan<=0){scan=.45;const px=Math.floor(P.x),pz=Math.floor(P.z),py=Math.floor(P.y),r=12;
    for(let x=px-r;x<=px+r;x++)for(let z=pz-r;z<=pz+r;z++)for(let y=Math.max(0,py-8);y<Math.min(H,py+8);y++){
     if(get(x,y,z)!==19)continue;const k=x+","+y+","+z;if(!wetClay.has(k))wetClay.set(k,performance.now());
@@ -2451,7 +2451,7 @@ document.getElementById('wmTabFriends')?.addEventListener('click',fcRenderProfil
    for(const k of wetClay.keys()){const a=k.split(",").map(Number);if(Math.hypot(a[0]-px,a[2]-pz)>18)wetClay.delete(k)}
   }
  }
- const oldUpdateLiveMap=updateLiveMap;
+ const fireCanvas=furnace.image,fireCtx=fireCanvas&&fireCanvas.getContext?fireCanvas.getContext("2d"):null;let fireFrame=0;\n setInterval(()=>{if(!fireCtx)return;fireFrame++;fireCtx.clearRect(36,74,56,42);fireCtx.fillStyle="#29231f";fireCtx.fillRect(36,74,56,42);const f=fireFrame%4;fireCtx.fillStyle="#e34d16";fireCtx.beginPath();fireCtx.moveTo(44,110);fireCtx.quadraticCurveTo(34,91,50+f*2,79);fireCtx.quadraticCurveTo(53,96,65,84);fireCtx.quadraticCurveTo(78,98,84,78);fireCtx.quadraticCurveTo(96,96,86,110);fireCtx.fill();fireCtx.fillStyle="#ffc247";fireCtx.beginPath();fireCtx.moveTo(52,110);fireCtx.quadraticCurveTo(48,96,62+f,88);fireCtx.quadraticCurveTo(68,99,74,110);fireCtx.fill();furnace.needsUpdate=true},180);\n const oldUpdateLiveMap=updateLiveMap;
  const loopScript=document.querySelector('script[src="js/game.js"]');
  // Exportação de diagnóstico para testes sem alterar a API do restante do jogo.
  window.__fcMaterialSystems={version:1,nearFurnace,openFurnace:showFurnace,closeFurnace,tick};
