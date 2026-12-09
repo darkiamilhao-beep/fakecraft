@@ -1,0 +1,13 @@
+Fake Craft Tech — Texturas Foto + Lago Raso v0.4
+Branch: feature/texturas-foto-lago-v2
+
+Mudanças principais:
+- Atlas fotográfico 512x512 a partir das fotos enviadas (pedra, pedregulho, tijolo, lama, barro, vidros, 5 arbustos de frutas)
+- Lagos mais rasos e naturais (sem cratera profunda), borda de areia/lama
+- Catálogo criativo e livro de receitas em grade 3 colunas (mais compacto)
+- Mapeamento de texturas atualizado no game.js
+- Versão marcada como Tech Texturas v2
+
+Controles lembrete:
+- Criativo: Espaço duas vezes = voar (PC). No mobile: dois toques no pulo.
+- Mapa: botões +/− Zoom e Centralizar; scroll do mouse no mapa aberto; tecla M.
