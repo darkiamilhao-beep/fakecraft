@@ -2382,7 +2382,8 @@ document.getElementById('wmTabFriends')?.addEventListener('click',fcRenderProfil
  faceMats[23]=R(fcMat(coal));faceMats[24]=R(fcMat(furnace));faceMats[25]=R(fcMat(glass));
  faceMats[26]=R(new THREE.MeshLambertMaterial({map:bush(380,[104,45,146]),transparent:true,alphaTest:.38}));
  faceMats[27]=R(new THREE.MeshLambertMaterial({map:bush(390,[231,190,34]),transparent:true,alphaTest:.38}));
- faceMats[28]=R(new THREE.MeshLambertMaterial({map:bush(400,[48,75,170]),transparent:true,alphaTest:.38}));\n faceMats[29]=faceMats[26];faceMats[30]=faceMats[27];faceMats[31]=faceMats[28];
+ faceMats[28]=R(new THREE.MeshLambertMaterial({map:bush(400,[48,75,170]),transparent:true,alphaTest:.38}));
+ faceMats[29]=faceMats[26];faceMats[30]=faceMats[27];faceMats[31]=faceMats[28];
  faceMats[32]=R(fcMat(brick));faceMats[33]=R(fcMat(clay));faceMats[34]=R(fcMat(coal));
  const oldIcon=icon;
  // Os novos itens usam as mesmas texturas 3D nos ícones e na hotbar.
@@ -2411,7 +2412,9 @@ document.getElementById('wmTabFriends')?.addEventListener('click',fcRenderProfil
    for(let y=2;y<Math.min(h-3,WL+2);y++)if(data[chunkIndex(lx,y,lz)]===3&&plantSeed(gx+y*13,gz,7703)<.00055){data[chunkIndex(lx,y,lz)]=34;break}
   }
  };
- const originalEnsureChunk=ensureChunk;\n const originalEnableInfiniteWorld=enableInfiniteWorld;\n enableInfiniteWorld=function(...args){patchedChunks.clear();return originalEnableInfiniteWorld(...args)};
+ const originalEnsureChunk=ensureChunk;
+ const originalEnableInfiniteWorld=enableInfiniteWorld;
+ enableInfiniteWorld=function(...args){patchedChunks.clear();return originalEnableInfiniteWorld(...args)};
  // Só aplica o complemento uma vez por chunk; evita recursão na criação do próprio chunk.
  const patchedChunks=new Set();
  ensureChunk=function(cx,cz){const d=originalEnsureChunk(cx,cz),k=ck(cx,cz);if(!patchedChunks.has(k)){patchedChunks.add(k);plantPatch(cx,cz);chunkData.set(k,d)}return d};
@@ -2454,7 +2457,9 @@ document.getElementById('wmTabFriends')?.addEventListener('click',fcRenderProfil
    for(const k of wetClay.keys()){const a=k.split(",").map(Number);if(Math.hypot(a[0]-px,a[2]-pz)>18)wetClay.delete(k)}
   }
  }
- const fireCanvas=furnace.image,fireCtx=fireCanvas&&fireCanvas.getContext?fireCanvas.getContext("2d"):null;let fireFrame=0;\n setInterval(()=>{if(!fireCtx)return;fireFrame++;fireCtx.clearRect(36,74,56,42);fireCtx.fillStyle="#29231f";fireCtx.fillRect(36,74,56,42);const f=fireFrame%4;fireCtx.fillStyle="#e34d16";fireCtx.beginPath();fireCtx.moveTo(44,110);fireCtx.quadraticCurveTo(34,91,50+f*2,79);fireCtx.quadraticCurveTo(53,96,65,84);fireCtx.quadraticCurveTo(78,98,84,78);fireCtx.quadraticCurveTo(96,96,86,110);fireCtx.fill();fireCtx.fillStyle="#ffc247";fireCtx.beginPath();fireCtx.moveTo(52,110);fireCtx.quadraticCurveTo(48,96,62+f,88);fireCtx.quadraticCurveTo(68,99,74,110);fireCtx.fill();furnace.needsUpdate=true},180);\n const oldUpdateLiveMap=updateLiveMap;
+ const fireCanvas=furnace.image,fireCtx=fireCanvas&&fireCanvas.getContext?fireCanvas.getContext("2d"):null;let fireFrame=0;
+ setInterval(()=>{if(!fireCtx)return;fireFrame++;fireCtx.clearRect(36,74,56,42);fireCtx.fillStyle="#29231f";fireCtx.fillRect(36,74,56,42);const f=fireFrame%4;fireCtx.fillStyle="#e34d16";fireCtx.beginPath();fireCtx.moveTo(44,110);fireCtx.quadraticCurveTo(34,91,50+f*2,79);fireCtx.quadraticCurveTo(53,96,65,84);fireCtx.quadraticCurveTo(78,98,84,78);fireCtx.quadraticCurveTo(96,96,86,110);fireCtx.fill();fireCtx.fillStyle="#ffc247";fireCtx.beginPath();fireCtx.moveTo(52,110);fireCtx.quadraticCurveTo(48,96,62+f,88);fireCtx.quadraticCurveTo(68,99,74,110);fireCtx.fill();furnace.needsUpdate=true},180);
+ const oldUpdateLiveMap=updateLiveMap;
  const loopScript=document.querySelector('script[src="js/game.js"]');
  // Exportação de diagnóstico para testes sem alterar a API do restante do jogo.
  window.__fcMaterialSystems={version:1,nearFurnace,openFurnace:showFurnace,closeFurnace,tick};
