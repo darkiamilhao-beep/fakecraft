@@ -1599,7 +1599,7 @@ function fcDrawCreativeCatalog(){
  grid.innerHTML='';
  // IDs de blocos colocáveis cadastrados em TYPES; gravetos e ferramentas ficam fora.
  for(let t=1;t<TYPES.length;t++){
-  if(t===11||t>=14)continue;
+  if(t===11||(t>=14&&t<=17)||t===20)continue;
   const item=TYPES[t];if(!item)continue;
   const b=document.createElement('button');b.type='button';b.className='fc-creative-block';
   b.innerHTML='<span class="fc-catalog-icon">'+fcSlotNameHTML(t)+icon(t)+'</span><span>'+item.n+'</span><small>Pegar 120</small>';
@@ -1705,7 +1705,7 @@ function drawInv(){
   mcRows(document.getElementById('mcInv'),'inv',0,27);
  }else{
   const cat=document.getElementById('mcCat'),ids=[];
-  for(let t=1;t<TYPES.length;t++){if(!TYPES[t])continue;const tool=(t===11||t>=14);if((tab==='tools')===tool)ids.push(t)}
+  for(let t=1;t<TYPES.length;t++){if(!TYPES[t])continue;const tool=(t===11||(t>=14&&t<=17));if((tab==='tools')===tool)ids.push(t)}
   const total=Math.max(45,Math.ceil(ids.length/9)*9);
   for(let k=0;k<total;k++){const t=ids[k]||0,s=mcSlot(t,1,'mc-cat');
    if(t){fcWireNameTip(s,()=>t);s.title=TYPES[t].n;s.onclick=e=>{if(fcHeld.t)clearFcHeld();else fcHeld={t:t,n:MAX_STACK};renderFcGhost();updateFcGhost(e.clientX,e.clientY)}}
@@ -2382,7 +2382,7 @@ document.getElementById('wmTabFriends')?.addEventListener('click',fcRenderProfil
  faceMats[23]=R(fcMat(coal));faceMats[24]=R(fcMat(furnace));faceMats[25]=R(fcMat(glass));
  faceMats[26]=R(new THREE.MeshLambertMaterial({map:bush(380,[104,45,146]),transparent:true,alphaTest:.38}));
  faceMats[27]=R(new THREE.MeshLambertMaterial({map:bush(390,[231,190,34]),transparent:true,alphaTest:.38}));
- faceMats[28]=R(new THREE.MeshLambertMaterial({map:bush(400,[48,75,170]),transparent:true,alphaTest:.38}));
+ faceMats[28]=R(new THREE.MeshLambertMaterial({map:bush(400,[48,75,170]),transparent:true,alphaTest:.38}));\n faceMats[29]=faceMats[26];faceMats[30]=faceMats[27];faceMats[31]=faceMats[28];
  faceMats[32]=R(fcMat(brick));faceMats[33]=R(fcMat(clay));faceMats[34]=R(fcMat(coal));
  const oldIcon=icon;
  // Os novos itens usam as mesmas texturas 3D nos ícones e na hotbar.
