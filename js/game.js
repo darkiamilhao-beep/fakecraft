@@ -2406,6 +2406,11 @@ document.getElementById('wmTabFriends')?.addEventListener('click',fcRenderProfil
   faceMats[26]=[photoBushMats[26],photoBushMats[26],photoBushMats[26],photoBushMats[26],photoBushMats[26],photoBushMats[26]];
   faceMats[27]=[photoBushMats[27],photoBushMats[27],photoBushMats[27],photoBushMats[27],photoBushMats[27],photoBushMats[27]];
   faceMats[28]=[photoBushMats[28],photoBushMats[28],photoBushMats[28],photoBushMats[28],photoBushMats[28],photoBushMats[28]];
+  // Atualiza também as malhas que já foram construídas antes do carregamento assíncrono das fotos.
+  for(const k in meshes){const id=Number(k);if(meshes[k]&&faceMats[id])meshes[k].material=faceMats[id]}
+  const photoChunkMaterials=faceMats.slice(1).flat();
+  for(const mesh of chunkMeshes.values())mesh.material=photoChunkMaterials;
+
  },undefined,err=>console.warn('Fake Craft: não foi possível carregar o atlas fotográfico',err));
 
  const oldIcon=icon;
