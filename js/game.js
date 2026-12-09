@@ -824,7 +824,7 @@ function target(){
 }
 function act(place){initAudio();hitT=.42;if(!place&&hitMon())return;
  const t=target();if(!t)return;
- if(!place){const[bx,by,bz]=t.hit,ty=get(bx,by,bz);set(bx,by,bz,0);spawnBlockDrop(ty,bx,by,bz)}
+ if(!place){const[bx,by,bz]=t.hit,ty=get(bx,by,bz);set(bx,by,bz,0);spawnBlockDrop(ty===34?23:ty,bx,by,bz)}
  else if(t.prev){
   const[x,y,z]=t.prev;
   const inside=Math.abs(P.x-(x+.5))<W+.5&&Math.abs(P.z-(z+.5))<W+.5&&y+1>P.y&&y<P.y+HT;
@@ -2169,7 +2169,7 @@ function updMine(dt){
  }
  if(key!==mkey){mkey=key;mprog=0}
  if(hitT<=0)hitT=.35;
- const toolRate=heldTool===14?1.35:heldTool===16?1.8:1;const hardness=(ty===3&&heldTool===16)?3.2:(HARD[ty]||1.5);
+ const toolRate=heldTool===14?1.35:heldTool===16?1.8:1;const hardness=(ty===3&&heldTool===16)?3.2:(ty===34?2.4:(HARD[ty]||1.5));
  mprog+=dt*toolRate/(creative?.08:hardness);
  mtick-=dt;if(mtick<=0){mtick=.28;hitSnd(ty,false)}
  if(ty===4){woodChopTimer-=dt;if(woodChopTimer<=0){woodChopTimer=1.35;playWoodChop()}}else woodChopTimer=0;
@@ -2385,9 +2385,10 @@ document.getElementById('wmTabFriends')?.addEventListener('click',fcRenderProfil
  // Os novos itens usam as mesmas texturas 3D nos ícones e na hotbar.
  const recipe=(name,size,shape,out,qty,need)=>FC_CRAFT_RECIPES.push({name,size,shape,out,qty,need});
  recipe("Bloco de barro",2,[18,18,18,18],19,1,{18:4});
- recipe("Tijolo cru",2,[18,19,18,19],32,1,{18:2,19:2});
- recipe("Vidro",3,[25,25,25,25,0,25,25,25,25],21,6,{25:6});
- recipe("Vidro fosco",3,[21,21,21,21,0,21,21,21,21],22,6,{21:8});
+ recipe("Tijolo cru",3,[18,18,0,19,19,0,0,0,0],32,1,{18:2,19:2});
+ recipe("Vidro",3,[25,25,25,25,0,25,0,0,0],21,6,{25:6});
+ recipe("Vidro fosco",3,[21,21,21,0,21,0,0,0,0],22,6,{21:5});
+ recipe("Fornalha a carvão",3,[13,13,13,13,0,13,13,13,13],24,1,{13:8});
  // Carvão é um combustível/ingrediente obtido de minério escuro no subsolo.
  const coalSnd=SND[23]||[180,"lowpass"];SND[23]=coalSnd;SND[24]=[90,"lowpass"];
  // Camadas extras: veios de carvão, arbustos frutíferos e lama nas margens úmidas.
@@ -2415,12 +2416,12 @@ document.getElementById('wmTabFriends')?.addEventListener('click',fcRenderProfil
  const originalMapTexture=fcMapTextureImage;
  window.__fcMaterials={stone:roughStone,cobble,brick,mud,clay,glass,frosted};
  // Sistema de forno simples: pressione F perto de uma fornalha colocada.
- let furnacePanel=null,furnaceBusy=false,furnaceTime=0,wetClay=new Map(),scan=0;
+ let furnacePanel=null,furnaceBusy=false,furnaceTime=0,furnaceProduct=25,wetClay=new Map(),scan=0;
  function showFurnace(){
   if(furnacePanel)return;
   furnacePanel=document.createElement("div");furnacePanel.id="fcFurnacePanel";
   furnacePanel.style.cssText="position:fixed;z-index:10020;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,92vw);padding:18px;background:#25221f;color:#fff;border:3px solid #a18a68;border-radius:12px;box-shadow:0 12px 50px #000b;font:14px Arial";
-  furnacePanel.innerHTML='<h2 style="margin:0 0 10px">🔥 Fornalha a carvão</h2><p>Coloque areia e carvão para derreter o material.</p><div style="display:flex;gap:8px;align-items:center;margin:12px 0"><span>🏖️ Areia</span><b id="fcFurnSand">'+fcCraftCount(7)+'</b><span>🪨 Carvão</span><b id="fcFurnCoal">'+fcCraftCount(23)+'</b></div><button id="fcFurnStart" style="padding:10px 14px;background:#c87936;color:white;border:0;border-radius:6px">Derreter areia</button><p id="fcFurnStatus" style="min-height:20px">A fornalha transforma areia em vidro quente.</p><button id="fcFurnClose" style="padding:8px 14px">Fechar</button>';
+  furnacePanel.innerHTML='<h2 style="margin:0 0 10px">🔥 Fornalha a carvão</h2><p>Coloque areia e carvão para derreter o material.</p><div style="display:flex;gap:8px;align-items:center;margin:12px 0"><span>🏖️ Areia</span><b id="fcFurnSand">'+fcCraftCount(7)+'</b><span>🪨 Carvão</span><b id="fcFurnCoal">'+fcCraftCount(23)+'</b></div><button id="fcFurnStart" style="padding:10px 14px;background:#c87936;color:white;border:0;border-radius:6px">Derreter areia</button> <button id="fcFurnBrick" style="padding:10px 14px;background:#8b5540;color:white;border:0;border-radius:6px">Queimar tijolo cru</button><p id="fcFurnStatus" style="min-height:20px">A fornalha transforma areia em vidro quente.</p><button id="fcFurnClose" style="padding:8px 14px">Fechar</button>';
   document.body.appendChild(furnacePanel);
   furnacePanel.querySelector("#fcFurnClose").onclick=closeFurnace;
   furnacePanel.querySelector("#fcFurnStart").onclick=()=>{
@@ -2441,7 +2442,7 @@ document.getElementById('wmTabFriends')?.addEventListener('click',fcRenderProfil
  }
  addEventListener("keydown",e=>{if(e.code==="KeyF"&&!e.repeat&&playing&&!paused&&!invOpen&&nearFurnace()){e.preventDefault();showFurnace()}});
  function tick(dt){
-  if(furnaceBusy){furnaceTime-=dt;if(furnaceTime<=0){furnaceBusy=false;addToInventory(25,1);if(furnacePanel){furnacePanel.querySelector("#fcFurnStatus").textContent="Vidro quente pronto! Leve 6 unidades à bancada.";furnacePanel.querySelector("#fcFurnStart").disabled=false;furnacePanel.querySelector("#fcFurnSand").textContent=fcCraftCount(7);furnacePanel.querySelector("#fcFurnCoal").textContent=fcCraftCount(23)}refreshHud();if(invOpen)drawInv();say("A areia virou vidro quente!")} }
+  if(furnaceBusy){furnaceTime-=dt;if(furnaceTime<=0){furnaceBusy=false;addToInventory(furnaceProduct,1);if(furnacePanel){furnacePanel.querySelector("#fcFurnStatus").textContent=furnaceProduct===25?"Vidro quente pronto! Leve 6 unidades à bancada.":"Tijolo queimado pronto!";furnacePanel.querySelector("#fcFurnStart").disabled=false;furnacePanel.querySelector("#fcFurnBrick").disabled=false;furnacePanel.querySelector("#fcFurnSand").textContent=fcCraftCount(7);furnacePanel.querySelector("#fcFurnCoal").textContent=fcCraftCount(23)}refreshHud();if(invOpen)drawInv();say("A areia virou vidro quente!")} }
   scan-=dt;if(scan<=0){scan=.45;const px=Math.floor(P.x),pz=Math.floor(P.z),py=Math.floor(P.y),r=12;
    for(let x=px-r;x<=px+r;x++)for(let z=pz-r;z<=pz+r;z++)for(let y=Math.max(0,py-8);y<Math.min(H,py+8);y++){
     if(get(x,y,z)!==19)continue;const k=x+","+y+","+z;if(!wetClay.has(k))wetClay.set(k,performance.now());
