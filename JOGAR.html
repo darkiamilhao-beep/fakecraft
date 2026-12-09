@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fake Craft Tech v0.4-fix</title>
+<style>
+body{margin:0;background:#1d2a1a;color:#f3efe0;font:16px system-ui;display:flex;align-items:center;justify-content:center;min-height:100vh}
+.box{max-width:460px;padding:28px;text-align:center;line-height:1.45}
+button{font:15px system-ui;padding:12px 18px;margin-top:12px;cursor:pointer;border:0;border-radius:8px;background:#e8a23a;color:#1d2a1a;font-weight:700}
+#s{opacity:.9;min-height:1.4em}
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>Fake Craft · Tech v0.4-fix</h2>
+  <p>Craft corrigido · lago raso · inventário compacto</p>
+  <p id="s">Clique para carregar o jogo</p>
+  <button id="go" type="button">JOGAR AGORA</button>
+  <p style="font-size:13px;opacity:.75;margin-top:18px">Se travar no download, abra o Console (F12) e me envie o erro.</p>
+</div>
+<script>
+const PARTS = 5;
+const BASE = 'https://raw.githubusercontent.com/darkiamilhao-beep/fakecraft/feature/texturas-foto-lago-v2/chunks/part';
+document.getElementById('go').onclick = async function() {
+  const s = document.getElementById('s');
+  const btn = document.getElementById('go');
+  btn.disabled = true;
+  try {
+    let b64 = '';
+    for (let i = 0; i < PARTS; i++) {
+      s.textContent = 'Baixando… ' + (i+1) + '/' + PARTS;
+      const r = await fetch(BASE + i + '.txt?t=' + Date.now());
+      if (!r.ok) throw new Error('Parte ' + i + ' HTTP ' + r.status);
+      b64 += await r.text();
+    }
+    s.textContent = 'Descompactando…';
+    const bin = Uint8Array.from(atob(b64.trim()), c => c.charCodeAt(0));
+    const stream = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const html = await new Response(stream).text();
+    document.open();
+    document.write(html);
+    document.close();
+  } catch (e) {
+    s.textContent = 'Erro: ' + e.message;
+    btn.disabled = false;
+    console.error(e);
+  }
+};
+</script>
+</body>
+</html>
