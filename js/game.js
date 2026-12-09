@@ -2385,6 +2385,29 @@ document.getElementById('wmTabFriends')?.addEventListener('click',fcRenderProfil
  faceMats[28]=R(new THREE.MeshLambertMaterial({map:bush(400,[48,75,170]),transparent:true,alphaTest:.38}));
  faceMats[29]=faceMats[26];faceMats[30]=faceMats[27];faceMats[31]=faceMats[28];
  faceMats[32]=R(fcMat(brick));faceMats[33]=R(fcMat(clay));faceMats[34]=R(fcMat(coal));
+ // Texturas fotográficas reais enviadas pelo usuário: atlas com 15 recortes.
+ const photoBushMats={
+  26:new THREE.MeshStandardMaterial({transparent:true,alphaTest:.08,side:THREE.DoubleSide,depthWrite:false,roughness:1}),
+  27:new THREE.MeshStandardMaterial({transparent:true,alphaTest:.08,side:THREE.DoubleSide,depthWrite:false,roughness:1}),
+  28:new THREE.MeshStandardMaterial({transparent:true,alphaTest:.08,side:THREE.DoubleSide,depthWrite:false,roughness:1})
+ };
+ const photoAtlasLoader=new THREE.TextureLoader();
+ photoAtlasLoader.load('assets/textures/fakecraft-photo-atlas.webp',atlas=>{
+  atlas.encoding=THREE.sRGBEncoding;atlas.magFilter=THREE.LinearFilter;atlas.minFilter=THREE.LinearMipmapLinearFilter;atlas.generateMipmaps=true;atlas.anisotropy=Math.min(8,ren.capabilities.getMaxAnisotropy());
+  const tile=n=>{const t=atlas.clone();t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.repeat.set(.25,.25);t.offset.set((n%4)*.25,1-(Math.floor(n/4)+1)*.25);t.needsUpdate=true;return t};
+  const mat=(n,opts={})=>new THREE.MeshStandardMaterial({map:tile(n),roughness:opts.roughness??.96,metalness:0,color:0xffffff});
+  const block=(id,side,top)=>{const a=mat(side),b=mat(top);faceMats[id]=[a,a,b,b,a,a]};
+  block(3,0,1);block(13,2,3);block(6,4,5);block(18,6,6);block(19,7,7);block(32,4,5);block(33,7,7);
+  const clearGlass=new THREE.MeshPhysicalMaterial({map:tile(8),color:0xe8f7f8,transparent:true,opacity:1,roughness:.12,metalness:.02,depthWrite:false,side:THREE.DoubleSide});
+  const frostGlass=new THREE.MeshPhysicalMaterial({map:tile(9),color:0xe5eeee,transparent:true,opacity:1,roughness:.42,metalness:0,depthWrite:false,side:THREE.DoubleSide});
+  faceMats[21]=[clearGlass,clearGlass,clearGlass,clearGlass,clearGlass,clearGlass];faceMats[22]=[frostGlass,frostGlass,frostGlass,frostGlass,frostGlass,frostGlass];
+  photoBushMats[26].map=tile(11);photoBushMats[27].map=tile(14);photoBushMats[28].map=tile(12);
+  photoBushMats[26].needsUpdate=photoBushMats[27].needsUpdate=photoBushMats[28].needsUpdate=true;
+  faceMats[26]=[photoBushMats[26],photoBushMats[26],photoBushMats[26],photoBushMats[26],photoBushMats[26],photoBushMats[26]];
+  faceMats[27]=[photoBushMats[27],photoBushMats[27],photoBushMats[27],photoBushMats[27],photoBushMats[27],photoBushMats[27]];
+  faceMats[28]=[photoBushMats[28],photoBushMats[28],photoBushMats[28],photoBushMats[28],photoBushMats[28],photoBushMats[28]];
+ },undefined,err=>console.warn('Fake Craft: não foi possível carregar o atlas fotográfico',err));
+
  const oldIcon=icon;
  // Os novos itens usam as mesmas texturas 3D nos ícones e na hotbar.
  const recipe=(name,size,shape,out,qty,need)=>FC_CRAFT_RECIPES.push({name,size,shape,out,qty,need});
@@ -2428,7 +2451,7 @@ document.getElementById('wmTabFriends')?.addEventListener('click',fcRenderProfil
   bushRod(root,[0,.04,0],[0,.48,0],.065,bushTrunkMat);
   bushRod(root,[0,.28,0],[-.25,.56,.05],.035,bushTrunkMat);bushRod(root,[0,.32,0],[.22,.63,-.08],.032,bushTrunkMat);bushRod(root,[0,.35,0],[.02,.72,.18],.03,bushTrunkMat);
   const clusters=[[-.25,.58,.05],[-.05,.72,.12],[.22,.65,-.08],[.05,.88,-.02],[-.28,.82,-.04],[.27,.86,.1],[0,.58,-.2]];
-  clusters.forEach((p,i)=>{const leaf=new THREE.Mesh(bushLeafGeo,bushLeafMats[i%3]);leaf.position.set(...p);leaf.scale.set(1.15,.88,1);sway.add(leaf)});
+  clusters.forEach((p,i)=>{const leaf=new THREE.Mesh(new THREE.PlaneGeometry(.88,.82),photoBushMats[type]||bushLeafMats[i%3]);leaf.position.set(...p);leaf.scale.set(1.05,.95,1);leaf.rotation.y=(i%2)*Math.PI/2;sway.add(leaf);if(i%2===0){const cross=new THREE.Mesh(new THREE.PlaneGeometry(.78,.76),photoBushMats[type]||bushLeafMats[(i+1)%3]);cross.position.set(p[0],p[1],p[2]);cross.rotation.y=Math.PI/2;sway.add(cross)}});
   const fruits=type===26?[[-.28,.45,.12],[-.16,.51,.19],[.22,.52,-.12],[.28,.62,-.04],[.02,.67,.2]]:type===27?[[-.25,.52,.1],[-.14,.62,.18],[.2,.52,-.1],[.28,.7,.02],[0,.82,.12]]:[[-.25,.55,.1],[-.12,.64,.17],[.2,.54,-.1],[.28,.7,.02],[0,.82,.12]];
   fruits.forEach(p=>{const f=new THREE.Mesh(bushFruitGeo,bushFruitMats[type]);f.position.set(...p);sway.add(f)});
   for(let i=0;i<3;i++){const f=new THREE.Group();f.position.set((i-1)*.18,.82,(i%2)*.13-.06);for(let j=0;j<4;j++){const petal=new THREE.Mesh(bushFlowerGeo,bushFlowerMat);petal.position.set(Math.cos(j*Math.PI/2)*.055,0,Math.sin(j*Math.PI/2)*.055);petal.scale.set(1,.55,1);f.add(petal)}const center=new THREE.Mesh(bushFlowerGeo,bushFlowerCore);center.scale.set(.55,.55,.55);f.add(center);sway.add(f)}
